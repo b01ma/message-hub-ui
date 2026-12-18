@@ -8,7 +8,8 @@ Targets are Mac and iPhone only. Shared React and TypeScript frontend with disti
 - Agent pause and approval decisions apply to the demo session only. Verify both layouts and reset on reload.
 
 ## 2 · Design and device validation
-- Add a dashboard, people view, cross-channel threads and a security activity log.
+- Implemented in simulation: dashboard, searchable contacts, expandable cross-channel threads, security activity and persistent dark mode.
+- Contact grouping uses unique fictional names. Use stable contact and thread IDs before importing any real data.
 - Test keyboard navigation, focus, VoiceOver, large text, dark mode and safe areas on Mac Safari and physical iPhone. Confirm desktop packaging and iPhone distribution with the owner.
 
 ## 3 · Read-only API

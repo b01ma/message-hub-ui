@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Sun,
+  Moon,
   Inbox,
   Star,
   Archive,
@@ -11,59 +13,59 @@ import {
   MailOpen,
   Paperclip,
   Reply,
-  ShieldCheck,
   Bot,
-  Send,
-  MessageCircle,
-  LockKeyhole,
   Layers,
   Menu,
   X,
   FileText,
-  SquarePen,
   Check,
   ChevronDown,
 } from "lucide-react";
 import { seed, channels, itinerary, type Message } from "./data";
 import { Lake } from "./Lake";
 import "./style.css";
+import "./phase2.css";
+import { Overview, Thread, initialEvents } from "./Overview";
+import { historyByContact } from "./data";
 
-const icons = {
-  Inbox,
-  Starred: Star,
-  Drafts: SquarePen,
-  Archive,
-  Agents: Bot,
-  Approvals: ShieldCheck,
-  Gmail: Mail,
-  WhatsApp: MessageCircle,
-  Telegram: Send,
-  PEC: LockKeyhole,
-};
-type Page = keyof typeof icons;
-const colors = {
-  Gmail: "#cb5147",
-  Telegram: "#288ac3",
-  WhatsApp: "#26996a",
-  PEC: "#8562c6",
-};
-function Avatar({ m }: { m: Message }) {
-  const Icon = icons[m.channel];
-  return (
-    <span className="avatar" style={{ background: m.color }}>
-      {m.name
-        .split(" ")
-        .map((x) => x[0])
-        .join("")}
-      <i style={{ background: colors[m.channel] }}>
-        <Icon size={11} />
-      </i>
-    </span>
-  );
-}
+import { icons, Avatar, colors, type Page } from "./navigation";
 function App() {
   const [messages, set] = useState(seed);
-  const [page, go] = useState<Page>("Inbox");
+  const [page, go] = useState<Page>("Dashboard");
+  const [events, log] = useState(initialEvents);
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("hub-theme") === "dark",
+  );
+  const [from, setFrom] = useState<Page | null>(null);
+  function record(title: string, detail: string) {
+    log((list) => [
+      {
+        title,
+        detail,
+        time: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      },
+      ...list,
+    ]);
+  }
+  function togglePause() {
+    record(
+      paused ? "Agents resumed" : "Agents paused",
+      "Owner · Demo workspace",
+    );
+    pause(!paused);
+  }
+  function review(value: string) {
+    record(value || "Review reset", "Claude · Telegram proposal");
+    decide(value);
+  }
+  function read(i: number) {
+    change(messages[i].archived ? "Archive" : "Inbox");
+    setFrom(page);
+    open(i);
+  }
   const [query, search] = useState("");
   const [filter, unread] = useState(false);
   const [id, select] = useState(0);
@@ -85,7 +87,14 @@ function App() {
     return (
       match(x, p) &&
       (!u || x.unread) &&
-      [x.name, x.subject, x.body, x.channel, x.draft]
+      [
+        x.name,
+        x.subject,
+        x.body,
+        x.channel,
+        x.draft,
+        ...historyByContact[x.name].flatMap((t) => [t.text, t.channel]),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(q.trim().toLowerCase())
@@ -94,6 +103,7 @@ function App() {
   const rows = messages.map((_, i) => i).filter((i) => visible(messages[i]));
   const idx = rows.indexOf(id);
   function change(p: Page, q = "", u = false) {
+    setFrom(null);
     go(p);
     search(q);
     unread(u);
@@ -147,7 +157,7 @@ function App() {
     </button>
   );
   return (
-    <main className={detail ? "opened" : ""}>
+    <main className={(detail ? "opened " : "") + (dark ? "dark" : "")}>
       {drawer && (
         <button
           className="veil"
@@ -170,7 +180,9 @@ function App() {
           </button>
         </header>
         <nav>
+          {nav("Dashboard")}
           {nav("Inbox")}
+          {nav("Contacts")}
           {nav("Starred")}
           {nav("Drafts")}
           {nav("Archive")}
@@ -179,7 +191,18 @@ function App() {
           <h4>Workspace</h4>
           {nav("Agents")}
           {nav("Approvals")}
+          {nav("Security Centre")}
         </nav>
+        <button
+          className="theme"
+          onClick={() => {
+            localStorage.setItem("hub-theme", dark ? "light" : "dark");
+            setDark(!dark);
+          }}
+        >
+          {dark ? <Sun /> : <Moon />}
+          {dark ? "Light mode" : "Dark mode"}
+        </button>
         <footer>
           <b>AM</b>
           <div>
@@ -187,7 +210,27 @@ function App() {
           </div>
         </footer>
       </aside>
-      {page === "Agents" || page === "Approvals" ? (
+      {page === "Dashboard" ||
+      page === "Contacts" ||
+      page === "Security Centre" ? (
+        <section className="workspace hubview" key={page}>
+          <header>
+            {toggle}
+            {page}
+            <span className="demo">Demo</span>
+          </header>
+          <Overview
+            page={page}
+            messages={messages}
+            change={change}
+            read={read}
+            decision={decision}
+            paused={paused}
+            onPause={togglePause}
+            events={events}
+          />
+        </section>
+      ) : page === "Agents" || page === "Approvals" ? (
         <section className="workspace">
           <header>
             {toggle}
@@ -208,7 +251,7 @@ function App() {
                     </div>
                   ),
                 )}
-                <button className="primary" onClick={() => pause(!paused)}>
+                <button className="primary" onClick={togglePause}>
                   {paused ? "Resume demo agents" : "Pause demo agents"}
                 </button>
               </>
@@ -226,15 +269,15 @@ function App() {
                 {decision ? (
                   <p>
                     {decision} in simulation.{" "}
-                    <button onClick={() => decide("")}>Reset</button>
+                    <button onClick={() => review("")}>Reset</button>
                   </p>
                 ) : (
                   <div className="actions">
-                    <button onClick={() => decide("Rejected")}>Reject</button>
+                    <button onClick={() => review("Rejected")}>Reject</button>
                     <button
                       disabled={paused}
                       className="primary"
-                      onClick={() => decide("Approved")}
+                      onClick={() => review("Approved")}
                     >
                       {paused ? "Agents paused" : "Simulate approval"}
                     </button>
@@ -316,10 +359,10 @@ function App() {
                   <button
                     className="mobile"
                     aria-label="Back"
-                    onClick={() => show(false)}
+                    onClick={() => (from ? change(from) : show(false))}
                   >
                     <ChevronLeft />
-                    {page}
+                    {from || page}
                   </button>
                   <button
                     title={m.archived ? "Restore to inbox" : "Archive message"}
@@ -359,7 +402,14 @@ function App() {
                 </div>
                 <div className="scroll" key={id}>
                   <article>
+                    {from && (
+                      <button className="origin" onClick={() => change(from)}>
+                        <ChevronLeft />
+                        {from}
+                      </button>
+                    )}
                     <h1>{m.subject}</h1>
+                    <Thread m={m} />
                     <div className="from">
                       <Avatar m={m} />
                       <div>

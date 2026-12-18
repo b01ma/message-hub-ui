@@ -93,3 +93,86 @@ export const itinerary = [
   "Saturday · 10:00 — Team workshop",
   "Sunday · 11:00 — Departure",
 ];
+
+type Turn = { channel: Channel; time: string; text: string; fromMe?: boolean };
+export const historyByContact: Record<string, Turn[]> = {
+  "Elena Rossi": [
+    {
+      channel: "Telegram",
+      time: "Mon · 11:12",
+      text: "The villa is available from Friday. Should I reserve the boat too?",
+    },
+    {
+      channel: "Telegram",
+      time: "Mon · 11:30",
+      text: "Yes, please. We arrive in Bellagio at three.",
+      fromMe: true,
+    },
+    {
+      channel: "Gmail",
+      time: "Yesterday · 16:20",
+      text: "I’ll send the full itinerary tomorrow morning.",
+    },
+  ],
+  "Marco Bianchi": [
+    {
+      channel: "Gmail",
+      time: "Yesterday · 14:02",
+      text: "The client wants to see both options for the courtyard.",
+    },
+    {
+      channel: "Telegram",
+      time: "Yesterday · 15:21",
+      text: "Let’s go through them together first.",
+      fromMe: true,
+    },
+  ],
+  "Sofia Moretti": [
+    {
+      channel: "WhatsApp",
+      time: "Yesterday · 18:03",
+      text: "Six of us for dinner tomorrow?",
+      fromMe: true,
+    },
+  ],
+  "Studio Ferri": [
+    {
+      channel: "PEC",
+      time: "Mon · 12:10",
+      text: "Please find the signed agreement enclosed.",
+      fromMe: true,
+    },
+  ],
+  "James Wilson": [
+    {
+      channel: "Gmail",
+      time: "Mon · 09:00",
+      text: "Can you share our priorities for the next quarter?",
+      fromMe: true,
+    },
+  ],
+  "Luca Conti": [
+    {
+      channel: "WhatsApp",
+      time: "Mon · 11:19",
+      text: "Let’s ride this weekend.",
+      fromMe: true,
+    },
+  ],
+  "Maya Chen": [
+    {
+      channel: "Gmail",
+      time: "Mon · 10:45",
+      text: "How close are we to the launch preview?",
+      fromMe: true,
+    },
+  ],
+  "Olivia Grant": [
+    {
+      channel: "Gmail",
+      time: "Fri · 11:23",
+      text: "Thanks for showing us around.",
+      fromMe: true,
+    },
+  ],
+};
