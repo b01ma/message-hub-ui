@@ -13,3 +13,13 @@ Try searching for Varenna, opening the itinerary, saving a draft, filtering unre
 ## Browser checks
 
 With Google Chrome installed, run `npm run dev -- --port 5182 --strictPort` and then `npm test` in another terminal. Screenshots are written to test-results/.
+
+## Phase 3 · Backend inbox
+
+Build with `npm run build`. From the backend source checkout run
+`uv run python -m message_hub.owner_api --demo --dist ../message-hub-ui/dist`.
+Open http://127.0.0.1:8787/#hub on the Mac. Run `node hub-smoke.mjs` here while the demo runs.
+This uses the Python backend's fictional messages. Vite on port 5182 alone has no API.
+The Hub inbox fetches only from its own origin. All other screens remain simulations.
+The local filter searches the current page. No browser storage is used for messages.
+A phone cannot reach the Mac through this loopback address. Private pairing is pending.

@@ -1,3 +1,4 @@
+import { Hub } from "./Hub";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -31,7 +32,9 @@ import { historyByContact } from "./data";
 import { icons, Avatar, colors, type Page } from "./navigation";
 function App() {
   const [messages, set] = useState(seed);
-  const [page, go] = useState<Page>("Dashboard");
+  const [page, go] = useState<Page>(
+    location.hash === "#hub" ? "Hub inbox" : "Dashboard",
+  );
   const [events, log] = useState(initialEvents);
   const [dark, setDark] = useState(
     () => localStorage.getItem("hub-theme") === "dark",
@@ -180,6 +183,8 @@ function App() {
           </button>
         </header>
         <nav>
+          {nav("Hub inbox")}
+          <h4>Simulation</h4>
           {nav("Dashboard")}
           {nav("Inbox")}
           {nav("Contacts")}
@@ -210,9 +215,11 @@ function App() {
           </div>
         </footer>
       </aside>
-      {page === "Dashboard" ||
-      page === "Contacts" ||
-      page === "Security Centre" ? (
+      {page === "Hub inbox" ? (
+        <Hub menu={toggle} />
+      ) : page === "Dashboard" ||
+        page === "Contacts" ||
+        page === "Security Centre" ? (
         <section className="workspace hubview" key={page}>
           <header>
             {toggle}

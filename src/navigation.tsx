@@ -1,4 +1,5 @@
 import {
+  Server,
   LayoutDashboard,
   Users,
   Shield,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import type { Message } from "./data";
 export const icons = {
+  "Hub inbox": Server,
   Dashboard: LayoutDashboard,
   Contacts: Users,
   "Security Centre": Shield,

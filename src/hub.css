@@ -1,0 +1,88 @@
+.live header button:last-child {
+  margin-left: auto;
+}
+.connected {
+  display: grid;
+  grid-template-columns: minmax(290px, 36%) 1fr;
+  min-height: 0;
+  flex: 1;
+  background: var(--surface);
+}
+.controls {
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 100%;
+}
+.controls > div:first-child,
+.paging {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+  font-weight: 550;
+  font-size: 13px;
+}
+.controls select {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--surface);
+  padding: 10px;
+  width: 100%;
+}
+.live .empty {
+  padding: 16px;
+  text-align: center;
+}
+.live .empty button {
+  margin: 18px auto;
+}
+.live .line b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.live time {
+  flex: none;
+  padding-left: 6px;
+}
+.live article,
+.live .meta,
+.controls p {
+  overflow-wrap: anywhere;
+}
+.live .paging {
+  justify-content: center;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+}
+.live .return {
+  margin-bottom: 20px;
+  color: var(--accent);
+}
+.live .reader {
+  display: flex;
+}
+.live .scroll {
+  overflow: auto;
+}
+.live .row {
+  width: 100%;
+}
+@media (max-width: 740px) {
+  .connected {
+    grid-template-columns: 100%;
+  }
+  .live:not(.reading) .reader,
+  .live.reading .list {
+    display: none;
+  }
+  .live button {
+    min-height: 44px;
+  }
+  .live header {
+    gap: 4px;
+  }
+}

@@ -21,7 +21,10 @@ try {
     await check();
     const nav = async (name) => {
       if (mobile) await click('[aria-label="Menu"]');
-      await click('nav button:has-text("' + name + '")');
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: new RegExp("^" + name + "(\\s|$)") })
+        .click();
     };
     await page.screenshot({ path: "test-results/dashboard-" + width + ".png" });
     const gmailCount = Number(
